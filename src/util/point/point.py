@@ -15,5 +15,8 @@ class Point(NamedTuple):
 
     @property
     def r(self):
+        """
+        Returns Point rotated clockwise
+        """
         return Point(self.y, -self.x)
 
