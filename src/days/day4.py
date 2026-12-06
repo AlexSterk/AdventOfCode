@@ -3,12 +3,13 @@ from src.util.solution import solution
 
 
 def try_all(barcode, min_length):
-    nth_characters = [barcode[i::min_length] for i in range(min_length)]
-    uniq_nths = [set(x) - {"?"} for x in nth_characters]
-    # print(barcode, min_length, nth_characters, uniq_nths)
-    if all(len(s) <= 1 for s in uniq_nths):
-        return min_length
-    return try_all(barcode, min_length + 1)
+    while True:
+        nth_characters = [barcode[i::min_length] for i in range(min_length)]
+        uniq_nths = [set(x) - {"?"} for x in nth_characters]
+        # print(barcode, min_length, nth_characters, uniq_nths)
+        if all(len(s) <= 1 for s in uniq_nths):
+            return min_length
+        min_length += 1
 
 
 class Day4(Day):
@@ -27,9 +28,13 @@ class Day4(Day):
             total += try_all(barcode.strip("?"), min_length)
         return total
 
-    @solution("")
+    @solution("1799")
     def part2(self) -> object:
-        return None
+        barcode = self.raw_input.replace("\n", "")
+        min_length = len(set(barcode) - {"?"})
+        if min_length <= 1:
+            return 1
+        return try_all(barcode.strip("?"), min_length)
 
 
 # Day4("test").run()
