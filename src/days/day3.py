@@ -1,6 +1,7 @@
 from itertools import pairwise, product
 
 from src.setup.day import Day
+from src.util.point import Point
 from src.util.solution import solution
 
 
@@ -13,21 +14,16 @@ class Day3(Day):
     def part1(self) -> object:
         size = len(self.input)
         assert size == len(self.input[0])
-        trees = set([(x, y) for (y, l) in enumerate(self.input) for (x, c) in enumerate(l) if c == '#'])
-        pairs = [(a, b) for a, b in product(trees, trees) if a < b and a[1] == b[1]]
-        count = 0
-        for a,b in pairs:
-            y1 = a[1]
-            x1, x2 = a[0], b[0]
-            s = x2-x1
-            y2 = y1 + s
-            if (x1, y2) in trees and (x2, y2) in trees:
-                count += 1
-        return count
+        self.t = {Point(x, y) for y, l in enumerate(self.input) for x, c in enumerate(l) if c == '#'}
+        return sum(1 for a in self.t for b in self.t if
+                   (d := b - a).x == 0 and d.y > 0  # x1 == x2 && y2>y1
+                   and a + d.r in self.t and b + d.r in self.t)
 
-    @solution("")
+    @solution("1573")
     def part2(self) -> object:
-        return None
+        return sum(1 for a in self.t for b in self.t if
+                   (d := b - a).x >= 0 and d.y > 0
+                   and a + d.r in self.t and b + d.r in self.t)
 
 
 # Day3("test").run()
