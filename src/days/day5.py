@@ -1,20 +1,21 @@
 import re
-from enum import Enum
+from collections import deque
 from itertools import product
 
 from src.setup.day import Day
 from src.util.solution import solution
 
+
 class Button:
     def __init__(self, txt):
         self.txt = txt
-        self.fun = to_button(txt)
+        self.__fun = to_button(txt)
 
     def __repr__(self):
         return self.txt
 
     def __call__(self, screen):
-        return self.fun(screen)
+        return self.__fun(screen)
 
 
 def to_button(txt):
@@ -51,9 +52,23 @@ class Day5(Day):
             valid.add(screen)
         return sum(int(x) for x in valid)
 
-    @solution("")
+    @solution("40914088")
     def part2(self) -> object:
-        return None
+        buttons = [Button(b) for b in self.raw_input.split(" ")]
+        valid = set()
+        Q = deque(("0", b) for b in buttons)
+        while len(Q) > 0:
+            screen, button = Q.popleft()
+
+            new_screen = button(screen)
+            if len(new_screen) > 4 or new_screen in valid:
+                continue
+            valid.add(new_screen)
+
+            for b in buttons:
+                Q.append((new_screen, b))
+
+        return sum(int(x) for x in valid)
 
 
 # Day5("test").run()
