@@ -1,8 +1,5 @@
-from collections import deque
-
 import networkx as nx
 import numpy as np
-from matplotlib import pyplot as plt
 
 from src.setup.day import Day
 from src.util.solution import solution
@@ -23,6 +20,14 @@ class Day6(Day):
             for c in connections:
                 graph.add_edge(light, c)
 
+        self.graph = graph
+        return nx.center(graph)[0]
+
+    @solution("33,42")
+    def part2(self) -> object:
+        graph = self.graph
+
+        # convert to grid
         degrees = graph.degree()
         corners = [n for n, d in degrees if d == 2]
         assert len(corners) == 4
@@ -34,6 +39,7 @@ class Day6(Day):
         rows, cols = c1[1], c2[1]
         grid = np.empty((rows + 1, cols + 1), dtype=np.dtypes.StringDType)
 
+        # fill corners
         grid[0, 0] = c0[0]
         grid[0, cols] = c1[0]
         grid[rows, 0] = c2[0]
@@ -49,23 +55,11 @@ class Day6(Day):
             end = grid[y, cols]
             grid[y, 0:cols + 1] = nx.shortest_path(graph, source=c0, target=end)
 
-        x = (cols + 1) // 2
-        y = (rows + 1) // 2
-
-        self.grid = grid
-
-        return grid[y, x]
-
-    @solution("33,42")
-    def part2(self) -> object:
-        grid = self.grid
-
         # Get coordinates of known points in the grid
         source = np.array([
-            np.where(grid == "1"),
-            np.where(grid == "2"),
-            np.where(grid == "3")
-        ]).reshape(3, 2)
+            np.argwhere(grid == point)[0]
+            for point in ("1", "2", "3")
+        ])
 
         # Corresponding coordinates in the other coordinate system
         target = np.array([
@@ -76,7 +70,7 @@ class Day6(Day):
 
         # Calculate affine transformation
         A = np.column_stack((source, np.ones(3)))
-        params, _, _, _ = np.linalg.lstsq(A, target, rcond=None)
+        params = np.linalg.solve(A, target)
 
         # Find unknown point
         unknown = np.array(np.where(grid == "2026")).flatten()
