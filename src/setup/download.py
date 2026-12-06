@@ -2,7 +2,7 @@ import os
 
 import requests
 
-YEAR = 2025
+YEAR = 2026
 
 print(f"Download input for day: ", end="")
 day = input()
