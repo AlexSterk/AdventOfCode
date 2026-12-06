@@ -11,7 +11,7 @@ class Day1(Day):
     def read_input(self):
         return [int(x) for x in super().read_input()]
 
-    @solution("")
+    @solution("236505828")
     def part1(self) -> object:
         counts = defaultdict(int)
         for id in self.input:
@@ -19,7 +19,7 @@ class Day1(Day):
         self.sorted = sorted(counts.items(), key=lambda x: x[1], reverse=True)
         return self.sorted[0][0] * self.sorted[1][0] * self.sorted[2][0]
 
-    @solution("")
+    @solution("275757876")
     def part2(self) -> object:
         self.sorted = self.sorted[::-1]
         return self.sorted[0][0] * self.sorted[1][0] * self.sorted[2][0]
