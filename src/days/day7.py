@@ -1,5 +1,7 @@
 import re
 
+import z3
+
 from src.setup.day import Day
 from src.util.point import Point
 from src.util.solution import solution
@@ -12,16 +14,16 @@ class Reference:
         self.refs = refs
         self.delta = delta
 
-    def resolve(self, resolutions: dict[str, "Reference"]) -> Point:
+    def resolve(self, locations: dict[str, "Reference"]) -> Point:
         if self.coords:
             pass
         elif self.delta:
             other = self.refs
-            self.coords = resolutions[other].resolve(resolutions) + self.delta
+            self.coords = locations[other].resolve(locations) + self.delta
         elif len(self.refs) == 2:
             a, b = self.refs
-            a, b = resolutions[a], resolutions[b]
-            a, b = a.resolve(resolutions), b.resolve(resolutions)
+            a, b = locations[a], locations[b]
+            a, b = a.resolve(locations), b.resolve(locations)
             d = b - a
             d //= 2
             self.coords = a + d
@@ -38,25 +40,51 @@ class Day7(Day):
     def day(self):
         return 7
 
-    @solution("")
+    @solution("19350,11895")
     def part1(self) -> object:
-        resolutions = {}
+        locations = {}
 
         for line in self.input:
             if m := re.match(r"(\w+) is at (\d+),(\d+)", line):
                 name, x, y = m.groups()
-                resolutions[name] = Reference(name, Point(int(x), int(y)))
+                locations[name] = Reference(name, Point(int(x), int(y)))
             elif m := re.match(r"(\w+) is ([-+]\d+),([-+]\d+) from (\w+)", line):
                 name, d_x, d_y, ref = m.groups()
-                resolutions[name] = Reference(name, None, ref, Point(int(d_x), int(d_y)))
+                locations[name] = Reference(name, None, ref, Point(int(d_x), int(d_y)))
             elif m := re.match(r"(\w+) is between (\w+) and (\w+)", line):
                 name, a, b = m.groups()
-                resolutions[name] = Reference(name, None, (a,b))
-        return resolutions['SHOVEL'].resolve(resolutions).simple()
+                locations[name] = Reference(name, None, (a, b))
 
-    @solution("")
+        return locations['SHOVEL'].resolve(locations).simple()
+
+    @solution("12949,12233")
     def part2(self) -> object:
-        return None
+        z = z3.Solver()
+        vars = {}
+
+        def var(n):
+            return vars.setdefault(n, z3.Complex(n))
+
+        for line in self.input:
+            if m := re.match(r"(\w+) is at (\d+),(\d+)", line):
+                name, x, y = m.groups()
+                v = var(name)
+                z.add(v == z3.ComplexVal(int(x), int(y)))
+            elif m := re.match(r"(\w+) is ([-+]\d+),([-+]\d+) from (\w+)", line):
+                name, d_x, d_y, ref = m.groups()
+                v = var(name)
+                z.add(v == var(ref) + z3.ComplexVal(int(d_x), int(d_y)))
+            elif m := re.match(r"(\w+) is between (\w+) and (\w+)", line):
+                name, a, b = m.groups()
+                v = var(name)
+                z.add(v == var(a) + (var(b) - var(a)) / 2)
+        z.check()
+        m = z.model()
+
+        X: z3.ComplexRef = m.eval(var('X'))
+        x, y = m.eval(X.real_part()), m.eval(X.imag_part())
+
+        return f"{x},{y}"
 
 
 # Day7("test").run()
