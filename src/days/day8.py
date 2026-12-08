@@ -45,23 +45,16 @@ class Day8(Day):
         _, seed = l1.split(": ")
         _, password_start = l2.split(": ")
         _, password_len = l3.split(": ")
-        password_start = int(password_start) - 1
-        password_len = int(password_len)
+        self.start = int(password_start) - 1
+        self.len = int(password_len)
 
-        passphrase = Passphrase(seed)
-        return passphrase[password_start:password_start + password_len]
+        self.passphrase = Passphrase(seed)
+        return self.passphrase[self.start : self.start + self.len]
 
     @solution("psgcdpskfjjscdps")
     def part2(self) -> object:
-        l1, l2, l3 = self.input
-        _, seed = l1.split(": ")
-        _, password_start = l2.split(": ")
-        _, password_len = l3.split(": ")
-        password_start = int(password_start) - 1 + 100000000000000
-        password_len = int(password_len)
-
-        passphrase = Passphrase(seed)
-        return passphrase[password_start:password_start + password_len]
+        self.start += 100000000000000
+        return self.passphrase[self.start : self.start + self.len]
 
 
 # Day8("test").run()
