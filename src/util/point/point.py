@@ -36,3 +36,7 @@ class Point(NamedTuple):
         """
         return Point(self.y, -self.x)
 
+    @property
+    def c(self) -> complex:
+        return complex(self.x, self.y)
+

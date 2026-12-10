@@ -1,9 +1,12 @@
 import networkx as nx
+from matplotlib import pyplot as plt
 
 from src.setup.day import Day
+from src.util.point import Point
 from src.util.solution import solution
+from src.util.directions import cardinal as DIRS
 
-N, S, E, W = -1j, 1j, 1, -1
+N, S, E, W = DIRS["N"], DIRS["S"], DIRS["E"], DIRS["W"]
 
 PIPE_DIRS = {
     "-": frozenset({E, W}),
@@ -26,7 +29,7 @@ TILE_PRICES = {
 }
 
 
-def pipe_for_neighbors(node: complex, neighbors) -> str:
+def pipe_for_neighbors(node: Point, neighbors) -> str:
     return DIRS_TO_PIPE[frozenset(n - node for n in neighbors)]
 
 
@@ -38,11 +41,11 @@ class Day9(Day):
     def build_graph(self) -> nx.Graph:
         height, width = len(self.input), len(self.input[0])
         self.graph = nx.relabel_nodes(
-            nx.grid_2d_graph(width, height), lambda p: complex(*p)
+            nx.grid_2d_graph(width, height), lambda p: Point(*p)
         )
 
         for node in list(self.graph.nodes):
-            tile = self.input[int(node.imag)][int(node.real)]
+            tile = self.input[node.y][node.x]
             self.graph.nodes[node]["label"] = tile
             if tile == "#":
                 self.graph.remove_edges_from(list(self.graph.edges(node)))
@@ -51,15 +54,16 @@ class Day9(Day):
 
         return self.graph
 
-    def assign_pipe(self, node: complex, pipe: str) -> None:
+    def assign_pipe(self, node: Point, pipe: str) -> None:
         self.graph.nodes[node]["label"] = pipe
         allowed = PIPE_DIRS[pipe]
         invalid_edges = [
             (u, v) for u, v in list(self.graph.edges(node)) if (v - u) not in allowed
         ]
         self.graph.remove_edges_from(invalid_edges)
+        self.graph.nodes[node]['color'] = 'green'
 
-    def follow_pipe_chain(self, start: complex, first_step: complex) -> complex:
+    def follow_pipe_chain(self, start: Point, first_step: Point) -> Point:
         prev, curr = start, first_step
         while self.graph.nodes[curr]["label"] != ".":
             next_node = next(n for n in self.graph.neighbors(curr) if n != prev)
@@ -95,7 +99,7 @@ class Day9(Day):
 
     def total_price(self) -> int:
         return sum(
-            TILE_PRICES.get(tile, 0) * (1 + 1000 * int(node.real) + int(node.imag))
+            TILE_PRICES.get(tile, 0) * (1 + 1000 * node.x + node.y)
             for node, tile in self.graph.nodes(data="label")
         )
 
@@ -103,7 +107,20 @@ class Day9(Day):
     def part1(self) -> object:
         self.build_graph()
         self.resolve_pipes()
+
+        # self.draw_graph()
+
         return self.total_price()
+
+    def draw_graph(self):
+        pos = {(x, y): (x, -y) for x, y in self.graph}
+        node_colors = [
+            self.graph.nodes[node]['color'] if 'color' in self.graph.nodes[node] else "blue"
+            for node in self.graph.nodes
+        ]
+        nx.draw(self.graph, pos=pos, with_labels=True, labels=nx.get_node_attributes(self.graph, 'label'),
+                node_color=node_colors)
+        plt.show()
 
     @solution("8745620588")
     def part2(self) -> object:
