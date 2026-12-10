@@ -4,11 +4,21 @@ class Point(NamedTuple):
     x: int
     y: int
 
-    def __add__(self, other: "Point") -> "Point":
-        return Point(self.x + other.x, self.y + other.y)
+    def __add__(self, other) -> "Point":
+        if isinstance(other, Point):
+            return Point(self.x + other.x, self.y + other.y)
+        if isinstance(other, tuple) and len(other) == 2:
+            return Point(self.x + other[0], self.y + other[1])
+        if isinstance(other, int):
+            return Point(self.x + other, self.y + other)
 
-    def __sub__(self, other: "Point") -> "Point":
-        return Point(self.x - other.x, self.y - other.y)
+    def __sub__(self, other) -> "Point":
+        if isinstance(other, Point):
+            return Point(self.x - other.x, self.y - other.y)
+        if isinstance(other, tuple) and len(other) == 2:
+            return Point(self.x - other[0], self.y - other[1])
+        if isinstance(other, int):
+            return Point(self.x - other, self.y - other)
 
     def __floordiv__(self, other):
         return Point(self.x // other, self.y // other)
