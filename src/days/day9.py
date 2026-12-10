@@ -1,16 +1,17 @@
 import networkx as nx
 
 from src.setup.day import Day
-from src.util.directions import cardinal as DIR
 from src.util.solution import solution
 
+N, S, E, W = -1j, 1j, 1, -1
+
 PIPE_DIRS = {
-    "-": frozenset({DIR["E"], DIR["W"]}),
-    "|": frozenset({DIR["N"], DIR["S"]}),
-    "F": frozenset({DIR["S"], DIR["E"]}),
-    "7": frozenset({DIR["W"], DIR["S"]}),
-    "L": frozenset({DIR["N"], DIR["E"]}),
-    "J": frozenset({DIR["N"], DIR["W"]}),
+    "-": frozenset({E, W}),
+    "|": frozenset({N, S}),
+    "F": frozenset({S, E}),
+    "7": frozenset({W, S}),
+    "L": frozenset({N, E}),
+    "J": frozenset({N, W}),
 }
 
 DIRS_TO_PIPE = {dirs: pipe for pipe, dirs in PIPE_DIRS.items()}
@@ -25,15 +26,8 @@ TILE_PRICES = {
 }
 
 
-def direction(src, dst):
-    a, b = src
-    c, d = dst
-    return c - a, d - b
-
-
-def pipe_for_neighbors(node, neighbors):
-    dirs = frozenset(direction(node, neighbor) for neighbor in neighbors)
-    return DIRS_TO_PIPE[dirs]
+def pipe_for_neighbors(node: complex, neighbors) -> str:
+    return DIRS_TO_PIPE[frozenset(n - node for n in neighbors)]
 
 
 class Day9(Day):
@@ -43,11 +37,12 @@ class Day9(Day):
 
     def build_graph(self) -> nx.Graph:
         height, width = len(self.input), len(self.input[0])
-        self.graph = nx.grid_2d_graph(width, height)
+        self.graph = nx.relabel_nodes(
+            nx.grid_2d_graph(width, height), lambda p: complex(*p)
+        )
 
         for node in list(self.graph.nodes):
-            x, y = node
-            tile = self.input[y][x]
+            tile = self.input[int(node.imag)][int(node.real)]
             self.graph.nodes[node]["label"] = tile
             if tile == "#":
                 self.graph.remove_edges_from(list(self.graph.edges(node)))
@@ -56,17 +51,15 @@ class Day9(Day):
 
         return self.graph
 
-    def assign_pipe(self, node, pipe: str) -> None:
+    def assign_pipe(self, node: complex, pipe: str) -> None:
         self.graph.nodes[node]["label"] = pipe
         allowed = PIPE_DIRS[pipe]
         invalid_edges = [
-            (u, v)
-            for u, v in list(self.graph.edges(node))
-            if direction(u, v) not in allowed
+            (u, v) for u, v in list(self.graph.edges(node)) if (v - u) not in allowed
         ]
         self.graph.remove_edges_from(invalid_edges)
 
-    def follow_pipe_chain(self, start, first_step):
+    def follow_pipe_chain(self, start: complex, first_step: complex) -> complex:
         prev, curr = start, first_step
         while self.graph.nodes[curr]["label"] != ".":
             next_node = next(n for n in self.graph.neighbors(curr) if n != prev)
@@ -102,8 +95,8 @@ class Day9(Day):
 
     def total_price(self) -> int:
         return sum(
-            TILE_PRICES.get(tile, 0) * (1 + 1000 * x + y)
-            for (x, y), tile in self.graph.nodes(data="label")
+            TILE_PRICES.get(tile, 0) * (1 + 1000 * int(node.real) + int(node.imag))
+            for node, tile in self.graph.nodes(data="label")
         )
 
     @solution("8013614396")
