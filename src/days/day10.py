@@ -122,5 +122,5 @@ class Day10(Day):
         return total
 
 
-# Day10("test").run()
-Day10().run()
+Day10("test").run()
+# Day10().run()
