@@ -42,6 +42,7 @@ class Day12(Day):
             #  {(d1,d2: d}
             dist[r] = self.distances(g, doors)
 
+        doors = {d: (hw * (d.real + 1) + hh * (d.imag + 1) * 1j, d) for d in DIRS.values()}
         for i in range(9):
             dist_0 = {}
             for name, (rec, _) in rooms.items():
@@ -54,13 +55,11 @@ class Day12(Day):
                         for (d1, d2), d in dist[c].items()
                     )
                     # going in any direction to another room
-                    for d in DIRS.values():
+                    for d in doors.keys():
                         if (q := p + d) in rec:  # there is a room in this direction
                             # 1 step going from 1 room to another
                             g.add_edge((p, d), (q, -d), weight=1)
-                # room has 4 entry/exit points
-                doors = {d: (hw * (d.real + 1) + hh * (d.imag + 1) * 1j, d) for d in DIRS.values()}
-                # compute distances
+                # compute distances between room entry/exit points
                 dist_0[name] = self.distances(g, doors)
 
             # recursive step
